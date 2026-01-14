@@ -1,9 +1,9 @@
-#Frontend URL
+# Frontend URL
 
 - `/` login page
 - `/register` - register page
-- `assistant-management` - assistant management page
-- `chat` - chat page
+- `/assistant-management` - assistant management page
+- `/chat` - chat page
 
 # 🚀 AI Assistant System
 
