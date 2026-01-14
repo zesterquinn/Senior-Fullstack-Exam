@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { z } from "zod";
 import { useNavigate } from "react-router";
+import { useRedirectIfAuthenticated } from "~/lib/auth";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -22,6 +23,7 @@ import {
   FormMessage,
 } from "~/components/ui/form";
 import { Input } from "~/components/ui/input";
+import fetchApi from "~/services/api";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -31,6 +33,7 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 const Login = () => {
+  useRedirectIfAuthenticated();
   const navigate = useNavigate();
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -42,31 +45,17 @@ const Login = () => {
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginFormValues) => {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-      const response = await fetch(`${apiUrl}/auth/login`, {
+      return await fetchApi(`/auth/login`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
+        data,
       });
-
-      if (!response.ok) {
-        const error = await response.json().catch(() => ({
-          message: "Login failed. Please try again.",
-        }));
-        throw new Error(error.message || "Login failed");
-      }
-
-      return response.json();
     },
     onSuccess: (data) => {
-      // Store token if provided
       if (data.token) {
         localStorage.setItem("token", data.token);
       }
-      // Navigate to home or dashboard
-      navigate("/");
+
+      navigate("/assistant-management");
     },
     onError: (error: Error) => {
       form.setError("root", {

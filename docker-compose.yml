@@ -41,6 +41,28 @@ services:
     networks:
       - app-network
 
+  # Backend Express Server
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: assistant-system-backend
+    restart: unless-stopped
+    ports:
+      - "5001:5000"
+    environment:
+      PORT: 5001
+      MONGODB_URI: mongodb://admin:password123@mongodb:27017/assistant-system?authSource=admin
+      JWT_SECRET: your-secret-key-here-change-in-production
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - app-network
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
 volumes:
   mongodb_data:
     driver: local

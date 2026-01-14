@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { z } from "zod";
 import { useNavigate } from "react-router";
+import { useRedirectIfAuthenticated } from "~/lib/auth";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -22,6 +23,7 @@ import {
   FormMessage,
 } from "~/components/ui/form";
 import { Input } from "~/components/ui/input";
+import fetchApi from "~/services/api";
 
 const registerSchema = z
   .object({
@@ -37,6 +39,7 @@ const registerSchema = z
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
 const Register = () => {
+  useRedirectIfAuthenticated();
   const navigate = useNavigate();
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -49,34 +52,20 @@ const Register = () => {
 
   const registerMutation = useMutation({
     mutationFn: async (data: Omit<RegisterFormValues, "confirmPassword">) => {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-      const response = await fetch(`${apiUrl}/auth/register`, {
+      return await fetchApi(`/auth/register`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+        data: {
           email: data.email,
           password: data.password,
-        }),
+        },
       });
-
-      if (!response.ok) {
-        const error = await response.json().catch(() => ({
-          message: "Registration failed. Please try again.",
-        }));
-        throw new Error(error.message || "Registration failed");
-      }
-
-      return response.json();
     },
     onSuccess: (data) => {
-      // Store token if provided
       if (data.token) {
         localStorage.setItem("token", data.token);
       }
-      // Navigate to home or login page
-      navigate("/");
+
+      navigate("/assistant-management");
     },
     onError: (error: Error) => {
       form.setError("root", {

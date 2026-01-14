@@ -1,3 +1,10 @@
+#Frontend URL
+
+- `/` login page
+- `/register` - register page
+- `assistant-management` - assistant management page
+- `chat` - chat page
+
 # 🚀 AI Assistant System
 
 A full-stack application featuring an AI-powered chat interface with user authentication, assistant configuration, and real-time conversations using the OpenAI API.

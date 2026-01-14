@@ -6,5 +6,9 @@ export default [
 
   ...prefix("assistant-management", [
     index("routes/assistant-management/index.tsx"),
+    route("create", "routes/assistant-management/create.tsx"),
+    route(":id/edit", "routes/assistant-management/$id.edit.tsx"),
   ]),
+
+  route("chat", "routes/chat/index.tsx"),
 ] satisfies RouteConfig;
